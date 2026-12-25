@@ -29,8 +29,8 @@ using System.Windows.Threading;
 [assembly: AssemblyDescription("FPS Unlocker for Roblox")]
 [assembly: AssemblyCompany("KeremAvciogli")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 KeremAvciogli")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 static class Dil
 {
@@ -122,11 +122,10 @@ static class Ayar
     }
 }
 
-// FPS cetveli: sınır varken çubuk değerde durur, sınırsızda pencerenin kenarından taşar.
+// FPS cetveli: sınır varken çubuk değerde durur, sınırsızda sonuna kadar dolar.
 class Cetvel : FrameworkElement
 {
     const double Pay = 7; // kaydırıcı tutamağının yarısı
-    public double SagBosluk;
     public int En = 30, Boy = 360, Ekran = 60;
     public Brush Dolu, Bos, Cizgi, Yazi;
 
@@ -134,13 +133,12 @@ class Cetvel : FrameworkElement
         new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
     public double Uc { get { return (double)GetValue(UcProperty); } set { SetValue(UcProperty, value); } }
 
-    public double X(double fps) { return Pay + (fps - En) / (Boy - En) * (ActualWidth - SagBosluk - 2 * Pay); }
+    public double X(double fps) { return Pay + (fps - En) / (Boy - En) * (ActualWidth - 2 * Pay); }
 
     protected override void OnRender(DrawingContext dc)
     {
-        dc.PushClip(new RectangleGeometry(new Rect(0, 0, ActualWidth, ActualHeight)));
-        dc.DrawRoundedRectangle(Bos, null, new Rect(0, 6, ActualWidth + 10, 20), 4, 4);
-        if (Uc > 0) dc.DrawRoundedRectangle(Dolu, null, new Rect(0, 6, Uc, 20), 4, 4);
+        dc.DrawRoundedRectangle(Bos, null, new Rect(0, 6, ActualWidth, 20), 6, 6);
+        if (Uc > 0) dc.DrawRoundedRectangle(Dolu, null, new Rect(0, 6, Uc, 20), 6, 6);
         for (int f = En; f <= Boy; f += 30) dc.DrawRectangle(Cizgi, null, new Rect(Math.Round(X(f)), 33, 1, 5));
         double x = Math.Round(X(Ekran));
         dc.DrawRectangle(Yazi, null, new Rect(x - 1, 33, 3, 11));
@@ -148,16 +146,14 @@ class Cetvel : FrameworkElement
         var t = new FormattedText(string.Format(Dil.S("Ekranın {0} Hz", "Your display: {0} Hz"), Ekran), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             new Typeface(new FontFamily("Bahnschrift, Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), 13, Yazi);
 #pragma warning restore 618
-        dc.DrawText(t, new Point(Math.Max(0, Math.Min(x - t.Width / 2, ActualWidth - SagBosluk - t.Width)), 47));
-        dc.Pop();
+        dc.DrawText(t, new Point(Math.Max(0, Math.Min(x - t.Width / 2, ActualWidth - t.Width)), 47));
     }
 }
 
 class Pencere : Window
 {
-    const string Surum = "1.0.0";
+    const string Surum = "1.0.1";
     const string Adres = "https://github.com/KeremAvciogli/RobloxFPSUnlocker";
-    const double Kenar = 32;
 
     const string Xaml = @"
 <Grid xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Background='#262E42'
@@ -288,7 +284,7 @@ class Pencere : Window
         <Canvas.Clip><RectangleGeometry Rect='0,0,256,256' RadiusX='58' RadiusY='58'/></Canvas.Clip>
         <Rectangle Width='256' Height='256' Fill='#3A4560'/>
         <Rectangle Canvas.Left='48' Canvas.Top='48' Width='96' Height='32' Fill='#F0F2F7'/>
-        <Rectangle Canvas.Left='48' Canvas.Top='96' Width='208' Height='64' Fill='#FFBF47'/>
+        <Rectangle Canvas.Left='48' Canvas.Top='104' Width='160' Height='48' Fill='#FFBF47'/>
         <Rectangle Canvas.Left='48' Canvas.Top='176' Width='96' Height='32' Fill='#F0F2F7'/>
       </Canvas>
     </Viewbox>
@@ -301,8 +297,8 @@ class Pencere : Window
     </CheckBox>
     <TextBlock x:Name='Buyuk' Margin='29,14,0,0' Height='86' FontWeight='SemiBold' FontStretch='SemiCondensed' LineHeight='86' LineStackingStrategy='BlockLineHeight'><Run x:Name='Sayi' FontSize='84'/><Run x:Name='Birim' FontSize='30' Foreground='{StaticResource Soluk}'/></TextBlock>
     <TextBlock x:Name='Aciklama' Margin='32,2,32,22' Foreground='{StaticResource Soluk}'/>
-    <Grid x:Name='CetvelYeri' Margin='32,0,0,0' Height='66'>
-      <Slider x:Name='Kaydir' Style='{StaticResource Kaydirici}' Margin='0,0,32,0' Height='32' VerticalAlignment='Top' SmallChange='1' LargeChange='10' IsSnapToTickEnabled='True' TickFrequency='1' IsMoveToPointEnabled='True'/>
+    <Grid x:Name='CetvelYeri' Margin='32,0' Height='66'>
+      <Slider x:Name='Kaydir' Style='{StaticResource Kaydirici}' Height='32' VerticalAlignment='Top' SmallChange='1' LargeChange='10' IsSnapToTickEnabled='True' TickFrequency='1' IsMoveToPointEnabled='True'/>
     </Grid>
     <UniformGrid x:Name='HazirYeri' Rows='1' Margin='28,14,28,0'/>
   </StackPanel>
@@ -407,7 +403,7 @@ class Pencere : Window
         int hz = EkranHizi();
         cetvel = new Cetvel
         {
-            Ekran = hz, Boy = Math.Max(360, hz), SagBosluk = Kenar,
+            Ekran = hz, Boy = Math.Max(360, hz),
             Dolu = Renk("Amber"), Bos = Renk("Yuzey"), Yazi = Renk("Soluk"),
             Cizgi = new SolidColorBrush(Color.FromRgb(0x87, 0x92, 0xAE))
         };
@@ -470,7 +466,7 @@ class Pencere : Window
             : string.Format(Dil.S("Roblox saniyede en fazla {0} kare üretir.", "Roblox renders at most {0} frames per second."), Secilen);
         foreach (Button b in hazirlar.Children) b.Tag = (int)b.Content == Secilen ? "secili" : null;
         kaydir.Opacity = s ? 0 : 1;
-        double hedef = s ? cetvel.ActualWidth + 10 : cetvel.X(kaydir.Value);
+        double hedef = s ? cetvel.ActualWidth : cetvel.X(kaydir.Value);
         if (canli && SystemParameters.ClientAreaAnimation)
             cetvel.BeginAnimation(Cetvel.UcProperty, new DoubleAnimation(hedef, TimeSpan.FromMilliseconds(280)) { EasingFunction = new CubicEase() });
         else { cetvel.BeginAnimation(Cetvel.UcProperty, null); cetvel.Uc = hedef; }

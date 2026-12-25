@@ -3,7 +3,7 @@
   <g clip-path="url(#k)">
     <rect width="256" height="256" fill="#2B3550"/>
     <rect x="48" y="48" width="96" height="32" rx="6" fill="#F0F2F7"/>
-    <rect x="48" y="96" width="260" height="64" rx="8" fill="#FFBF47"/>
+    <rect x="48" y="104" width="160" height="48" rx="8" fill="#FFBF47"/>
     <rect x="48" y="176" width="96" height="32" rx="6" fill="#F0F2F7"/>
   </g>
 </svg>
